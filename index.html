@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101010">
+    <title>TAVARES Finance | Personal Finance</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- AUTHENTICATION -->
+
+    <main id="auth-screen" class="auth-screen hidden">
+        <div class="auth-card">
+
+            <div class="auth-brand">
+                <div class="brand-mark"><i data-lucide="landmark"></i></div>
+                <h1>TAVARES<span>.FINANCE</span></h1>
+                <p data-i18n="authSubtitle">Your finances, under control.</p>
+            </div>
+
+            <div id="auth-message" class="auth-message hidden"></div>
+
+            <form id="login-form" class="auth-form">
+                <div>
+                    <label for="login-email" data-i18n="email">Email</label>
+                    <input id="login-email" type="email" autocomplete="email" required placeholder="you@email.com">
+                </div>
+
+                <div>
+                    <label for="login-password" data-i18n="password">Password</label>
+                    <input id="login-password" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••">
+                </div>
+
+                <button class="button button-primary button-full" type="submit" data-i18n="login">
+                    Sign in
+                </button>
+
+                <button class="text-button" type="button" id="forgot-password" data-i18n="forgotPassword">
+                    Forgot your password?
+                </button>
+
+                <div class="auth-divider"><span data-i18n="or">OR</span></div>
+
+                <p class="auth-switch">
+                    <span data-i18n="noAccount">Don't have an account?</span>
+                    <button type="button" class="text-button" id="show-signup" data-i18n="createAccount">Create account</button>
+                </p>
+            </form>
+
+            <form id="signup-form" class="auth-form hidden">
+                <div>
+                    <label for="signup-name" data-i18n="fullName">Full name</label>
+                    <input id="signup-name" type="text" autocomplete="name" required maxlength="70" placeholder="Your name">
+                </div>
+
+                <div>
+                    <label for="signup-email" data-i18n="email">Email</label>
+                    <input id="signup-email" type="email" autocomplete="email" required placeholder="you@email.com">
+                </div>
+
+                <div>
+                    <label for="signup-password" data-i18n="password">Password</label>
+                    <input id="signup-password" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters">
+                </div>
+
+                <button class="button button-primary button-full" type="submit" data-i18n="createAccount">
+                    Create account
+                </button>
+
+                <p class="auth-switch">
+                    <span data-i18n="alreadyAccount">Already have an account?</span>
+                    <button type="button" class="text-button" id="show-login" data-i18n="login">Sign in</button>
+                </p>
+            </form>
+
+            <form id="reset-form" class="auth-form hidden">
+                <p class="muted" data-i18n="resetInstructions">Enter your email and we will send you a password recovery link.</p>
+
+                <div>
+                    <label for="reset-email" data-i18n="email">Email</label>
+                    <input id="reset-email" type="email" autocomplete="email" required placeholder="you@email.com">
+                </div>
+
+                <button class="button button-primary button-full" type="submit" data-i18n="sendRecovery">
+                    Send recovery link
+                </button>
+
+                <button type="button" class="text-button" id="back-to-login" data-i18n="backToLogin">
+                    Back to login
+                </button>
+            </form>
+
+            <form id="new-password-form" class="auth-form hidden">
+                <p class="muted" data-i18n="newPasswordInstructions">Choose a new password for your account.</p>
+
+                <div>
+                    <label for="new-password" data-i18n="newPassword">New password</label>
+                    <input id="new-password" type="password" minlength="6" required autocomplete="new-password">
+                </div>
+
+                <button class="button button-primary button-full" type="submit" data-i18n="savePassword">
+                    Save new password
+                </button>
+            </form>
+
+            <div class="auth-language">
+                <i data-lucide="languages"></i>
+                <select id="auth-language" aria-label="Language">
+                    <option value="en">English</option>
+                    <option value="pt-BR">Português (Brasil)</option>
+                </select>
+            </div>
+        </div>
+    </main>
+
+    <!-- APPLICATION -->
+
+    <div id="app" class="app-layout hidden">
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="brand">
+                <div class="brand-mark"><i data-lucide="landmark"></i></div>
+                <div class="brand-text">
+                    <strong>TAVARES<span>.FINANCE</span></strong>
+                    <small>PERSONAL FINANCE</small>
+                </div>
+            </div>
+
+            <div class="sidebar-label" data-i18n="workspace">WORKSPACE</div>
+
+            <nav class="navigation">
+                <a href="#" class="nav-link active" data-section="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span data-i18n="dashboard">Dashboard</span>
+                </a>
+
+                <a href="#" class="nav-link" data-section="transactions">
+                    <i data-lucide="arrow-left-right"></i>
+                    <span data-i18n="transactions">Transactions</span>
+                </a>
+
+                <a href="#" class="nav-link" data-section="analytics">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    <span data-i18n="analytics">Analytics</span>
+                </a>
+
+                <a href="#" class="nav-link" data-section="reports">
+                    <i data-lucide="chart-column-increasing"></i>
+                    <span data-i18n="reports">Reports</span>
+                </a>
+
+                <a href="#" class="nav-link" data-section="budgets">
+                    <i data-lucide="wallet-cards"></i>
+                    <span data-i18n="budgets">Budgets</span>
+                </a>
+
+                <a href="#" class="nav-link" data-section="goals">
+                    <i data-lucide="target"></i>
+                    <span data-i18n="financialGoals">Financial Goals</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="security-card">
+                    <i data-lucide="cloud-check"></i>
+                    <div>
+                        <strong data-i18n="cloudSync">Cloud synchronization</strong>
+                        <span id="sync-status" data-i18n="checkingConnection">Checking connection...</span>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-avatar" id="profile-avatar">T</div>
+                    <div class="profile-info">
+                        <strong id="profile-name">User</strong>
+                        <span id="profile-email">user@email.com</span>
+                    </div>
+                    <button id="logout-button" class="icon-button" title="Sign out">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                </div>
+
+                <div class="sidebar-version">TAVARES FINANCE · V6.0</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="menu-toggle" class="icon-button mobile-menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+
+                    <div>
+                        <h1 id="page-title">Dashboard</h1>
+                        <p id="current-date"></p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <div class="select-with-icon">
+                        <i data-lucide="languages"></i>
+                        <select id="language-select" aria-label="Language">
+                            <option value="en">EN</option>
+                            <option value="pt-BR">PT-BR</option>
+                        </select>
+                    </div>
+
+                    <div class="select-with-icon">
+                        <i data-lucide="coins"></i>
+                        <select id="currency-select" aria-label="Currency">
+                            <option value="USD">USD ($)</option>
+                            <option value="BRL">BRL (R$)</option>
+                        </select>
+                    </div>
+
+                    <button id="open-settings" class="icon-button" title="Settings">
+                        <i data-lucide="settings"></i>
+                    </button>
+
+                    <button id="open-modal" class="button button-primary">
+                        <i data-lucide="plus"></i>
+                        <span data-i18n="addTransaction">Add transaction</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-area">
+
+                <!-- DASHBOARD -->
+
+                <section id="dashboard-section" class="page-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow" data-i18n="overview">OVERVIEW</span>
+                            <h2 data-i18n="financialOverview">Financial overview</h2>
+                            <p data-i18n="dashboardDescription">Track your financial activity at a glance.</p>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+
+                        <article class="stat-card balance-card">
+                            <div class="stat-top">
+                                <span data-i18n="totalBalance">Total balance</span>
+                                <div class="stat-icon"><i data-lucide="wallet"></i></div>
+                            </div>
+                            <strong id="total-balance">$0.00</strong>
+                            <small data-i18n="allTimeBalance">Your overall balance</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-top">
+                                <span data-i18n="totalIncome">Total income</span>
+                                <div class="stat-icon green"><i data-lucide="trending-up"></i></div>
+                            </div>
+                            <strong id="total-income">$0.00</strong>
+                            <small data-i18n="moneyReceived">Money received</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-top">
+                                <span data-i18n="totalExpenses">Total expenses</span>
+                                <div class="stat-icon red"><i data-lucide="trending-down"></i></div>
+                            </div>
+                            <strong id="total-expenses">$0.00</strong>
+                            <small data-i18n="moneySpent">Money spent</small>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <article class="panel chart-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3 data-i18n="incomeVsExpenses">Income vs. expenses</h3>
+                                    <p data-i18n="overallComparison">Overall comparison</p>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="finance-chart"></canvas>
+                            </div>
+                        </article>
+
+                        <article class="panel summary-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3 data-i18n="quickSummary">Quick summary</h3>
+                                    <p data-i18n="yourFinancialNumbers">Your financial numbers</p>
+                                </div>
+                            </div>
+
+                            <div class="summary-list">
+                                <div><span data-i18n="income">Income</span><strong id="summary-income">$0.00</strong></div>
+                                <div><span data-i18n="expenses">Expenses</span><strong id="summary-expenses">$0.00</strong></div>
+                                <div><span data-i18n="transactions">Transactions</span><strong id="summary-count">0</strong></div>
+                                <div class="summary-total"><span data-i18n="netBalance">Net balance</span><strong id="summary-balance">$0.00</strong></div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <article class="panel recent-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3 data-i18n="recentTransactions">Recent transactions</h3>
+                                <p data-i18n="latestActivity">Your latest financial activity</p>
+                            </div>
+                            <button class="text-button" id="view-all" data-i18n="viewAll">View all</button>
+                        </div>
+                        <div id="recent-transactions" class="transaction-list"></div>
+                    </article>
+
+                </section>
+
+                <!-- TRANSACTIONS -->
+
+                <section id="transactions-section" class="page-section hidden">
+
+                    <div class="section-heading section-heading-row">
+                        <div>
+                            <span class="eyebrow" data-i18n="moneyActivity">MONEY ACTIVITY</span>
+                            <h2 data-i18n="allTransactions">All transactions</h2>
+                            <p data-i18n="transactionsDescription">Manage your income and expenses.</p>
+                        </div>
+
+                        <button id="export-csv" class="button button-ghost">
+                            <i data-lucide="download"></i>
+                            <span data-i18n="exportCsv">Export CSV</span>
+                        </button>
+                    </div>
+
+                    <article class="panel">
+                        <div class="filters-grid">
+                            <div class="search-field">
+                                <i data-lucide="search"></i>
+                                <input id="search-input" type="search" data-i18n-placeholder="searchTransactions" placeholder="Search transactions...">
+                            </div>
+
+                            <select id="transaction-filter">
+                                <option value="all" data-i18n="allTypes">All types</option>
+                                <option value="income" data-i18n="income">Income</option>
+                                <option value="expense" data-i18n="expenses">Expenses</option>
+                            </select>
+
+                            <select id="category-filter">
+                                <option value="all" data-i18n="allCategories">All categories</option>
+                                <option value="salary" data-i18n="salary">Salary</option>
+                                <option value="freelance" data-i18n="freelance">Freelance</option>
+                                <option value="investment" data-i18n="investment">Investment</option>
+                                <option value="food" data-i18n="food">Food</option>
+                                <option value="transport" data-i18n="transport">Transport</option>
+                                <option value="shopping" data-i18n="shopping">Shopping</option>
+                                <option value="bills" data-i18n="bills">Bills</option>
+                                <option value="health" data-i18n="health">Health</option>
+                                <option value="education" data-i18n="education">Education</option>
+                                <option value="entertainment" data-i18n="entertainment">Entertainment</option>
+                                <option value="other" data-i18n="other">Other</option>
+                            </select>
+
+                            <input id="date-from" type="date" aria-label="From date">
+                            <input id="date-to" type="date" aria-label="To date">
+
+                            <button id="clear-filters" class="button button-ghost" data-i18n="clear">Clear</button>
+                        </div>
+
+                        <div id="transaction-list" class="transaction-list"></div>
+                    </article>
+                </section>
+
+                <!-- ANALYTICS -->
+
+                <section id="analytics-section" class="page-section hidden">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow" data-i18n="dataInsights">DATA INSIGHTS</span>
+                            <h2 data-i18n="analytics">Analytics</h2>
+                            <p data-i18n="analyticsDescription">Understand where your money goes.</p>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid four-stats">
+                        <article class="stat-card"><span data-i18n="totalIncome">Total income</span><strong id="analytics-income">$0.00</strong></article>
+                        <article class="stat-card"><span data-i18n="totalExpenses">Total expenses</span><strong id="analytics-expenses">$0.00</strong></article>
+                        <article class="stat-card"><span data-i18n="netBalance">Net balance</span><strong id="analytics-balance">$0.00</strong></article>
+                        <article class="stat-card"><span data-i18n="transactions">Transactions</span><strong id="analytics-count">0</strong></article>
+                    </div>
+
+                    <div class="dashboard-grid analytics-grid">
+                        <article class="panel chart-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3 data-i18n="expensesByCategory">Expenses by category</h3>
+                                    <p data-i18n="categoryDistribution">Category distribution</p>
+                                </div>
+                            </div>
+                            <div class="chart-container doughnut-container">
+                                <canvas id="category-chart"></canvas>
+                            </div>
+                        </article>
+
+                        <article class="panel insight-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3 data-i18n="spendingInsight">Spending insight</h3>
+                                    <p data-i18n="highestExpenseCategory">Your highest expense category</p>
+                                </div>
+                            </div>
+                            <div class="top-category">
+                                <i data-lucide="award"></i>
+                                <strong id="top-category">—</strong>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- REPORTS -->
+
+                <section id="reports-section" class="page-section hidden">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow" data-i18n="financialIntelligence">FINANCIAL INTELLIGENCE</span>
+                            <h2 data-i18n="reports">Reports</h2>
+                            <p data-i18n="reportsDescription">Compare your financial performance over time.</p>
+                        </div>
+                    </div>
+
+                    <article class="panel report-controls">
+                        <div>
+                            <label for="report-period" data-i18n="period">Period</label>
+                            <select id="report-period">
+                                <option value="6" data-i18n="last6Months">Last 6 months</option>
+                                <option value="12" data-i18n="last12Months">Last 12 months</option>
+                                <option value="all" data-i18n="allTime">All time</option>
+                            </select>
+                        </div>
+                        <div class="report-highlight">
+                            <span data-i18n="bestBalanceMonth">Best balance month</span>
+                            <strong id="best-month">—</strong>
+                        </div>
+                        <div class="report-highlight">
+                            <span data-i18n="highestSpendingMonth">Highest spending month</span>
+                            <strong id="highest-spending-month">—</strong>
+                        </div>
+                    </article>
+
+                    <div class="stats-grid">
+                        <article class="stat-card"><span data-i18n="periodIncome">Period income</span><strong id="report-income">$0.00</strong></article>
+                        <article class="stat-card"><span data-i18n="periodExpenses">Period expenses</span><strong id="report-expenses">$0.00</strong></article>
+                        <article class="stat-card"><span data-i18n="periodBalance">Period balance</span><strong id="report-balance">$0.00</strong></article>
+                    </div>
+
+                    <article class="panel report-chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3 data-i18n="monthlyComparison">Monthly comparison</h3>
+                                <p data-i18n="incomeExpenseMonth">Income and expenses by month</p>
+                            </div>
+                        </div>
+                        <div class="chart-container report-chart-container">
+                            <canvas id="monthly-chart"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="panel report-chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3 data-i18n="balanceEvolution">Balance evolution</h3>
+                                <p data-i18n="monthlyNetBalance">Monthly net balance</p>
+                            </div>
+                        </div>
+                        <div class="chart-container report-chart-container">
+                            <canvas id="balance-chart"></canvas>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3 data-i18n="monthlyDetails">Monthly details</h3>
+                                <p data-i18n="monthByMonth">Your month-by-month results</p>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="month">Month</th>
+                                        <th data-i18n="income">Income</th>
+                                        <th data-i18n="expenses">Expenses</th>
+                                        <th data-i18n="netBalance">Net balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="report-table-body"></tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- BUDGETS -->
+
+                <section id="budgets-section" class="page-section hidden">
+
+                    <div class="section-heading section-heading-row">
+                        <div>
+                            <span class="eyebrow" data-i18n="spendingPlan">SPENDING PLAN</span>
+                            <h2 data-i18n="budgets">Budgets</h2>
+                            <p data-i18n="budgetsDescription">Set monthly spending limits by category.</p>
+                        </div>
+                        <button id="open-budget-modal" class="button button-primary">
+                            <i data-lucide="plus"></i>
+                            <span data-i18n="addBudget">Add budget</span>
+                        </button>
+                    </div>
+
+                    <div class="month-selector panel">
+                        <label for="budget-month" data-i18n="selectMonth">Select month</label>
+                        <input id="budget-month" type="month">
+                    </div>
+
+                    <div class="stats-grid">
+                        <article class="stat-card"><span data-i18n="totalBudget">Total budget</span><strong id="budget-total">$0.00</strong></article>
+                        <article class="stat-card"><span data-i18n="totalSpent">Total spent</span><strong id="budget-spent">$0.00</strong></article>
+                        <article class="stat-card"><span data-i18n="remaining">Remaining</span><strong id="budget-remaining">$0.00</strong></article>
+                    </div>
+
+                    <div id="budget-list" class="budget-list"></div>
+                </section>
+
+                <!-- GOALS -->
+
+                <section id="goals-section" class="page-section hidden">
+
+                    <div class="section-heading section-heading-row">
+                        <div>
+                            <span class="eyebrow" data-i18n="futurePlanning">FUTURE PLANNING</span>
+                            <h2 data-i18n="financialGoals">Financial Goals</h2>
+                            <p data-i18n="goalsDescription">Build your future one step at a time.</p>
+                        </div>
+                        <button id="open-goal-modal" class="button button-primary">
+                            <i data-lucide="plus"></i>
+                            <span data-i18n="createGoal">Create goal</span>
+                        </button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <article class="stat-card"><span data-i18n="totalSaved">Total saved</span><strong id="goals-total-saved">$0.00</strong></article>
+                        <article class="stat-card"><span data-i18n="activeGoals">Active goals</span><strong id="goals-active-count">0</strong></article>
+                        <article class="stat-card"><span data-i18n="completedGoals">Completed goals</span><strong id="goals-completed-count">0</strong></article>
+                    </div>
+
+                    <div id="goals-list" class="goals-grid"></div>
+
+                    <article class="panel goals-history-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3 data-i18n="goalActivity">Goal activity</h3>
+                                <p data-i18n="goalActivityDescription">Your deposits and withdrawals</p>
+                            </div>
+                        </div>
+                        <div id="goals-history" class="goal-history-list"></div>
+                    </article>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- TRANSACTION MODAL -->
+
+    <div class="modal-overlay" id="transaction-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow" data-i18n="moneyActivity">MONEY ACTIVITY</span>
+                    <h2 id="modal-title" data-i18n="addTransaction">Add transaction</h2>
+                </div>
+                <button class="icon-button" id="close-modal"><i data-lucide="x"></i></button>
+            </div>
+
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="description" data-i18n="description">Description</label>
+                    <input id="description" type="text" maxlength="100" required placeholder="e.g. Monthly salary">
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="amount" data-i18n="amount">Amount</label>
+                        <div class="amount-input">
+                            <span id="amount-symbol">$</span>
+                            <input id="amount" type="number" min="0.01" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type" data-i18n="type">Type</label>
+                        <select id="type">
+                            <option value="income" data-i18n="income">Income</option>
+                            <option value="expense" data-i18n="expenses">Expenses</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="category" data-i18n="category">Category</label>
+                        <select id="category">
+                            <option value="salary" data-i18n="salary">Salary</option>
+                            <option value="freelance" data-i18n="freelance">Freelance</option>
+                            <option value="investment" data-i18n="investment">Investment</option>
+                            <option value="food" data-i18n="food">Food</option>
+                            <option value="transport" data-i18n="transport">Transport</option>
+                            <option value="shopping" data-i18n="shopping">Shopping</option>
+                            <option value="bills" data-i18n="bills">Bills</option>
+                            <option value="health" data-i18n="health">Health</option>
+                            <option value="education" data-i18n="education">Education</option>
+                            <option value="entertainment" data-i18n="entertainment">Entertainment</option>
+                            <option value="other" data-i18n="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date" data-i18n="date">Date</label>
+                        <input id="date" type="date" required>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="button button-ghost" id="cancel-modal" data-i18n="cancel">Cancel</button>
+                    <button type="submit" class="button button-primary" data-i18n="saveTransaction">Save transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BUDGET MODAL -->
+
+    <div class="modal-overlay" id="budget-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow" data-i18n="spendingPlan">SPENDING PLAN</span>
+                    <h2 id="budget-modal-title" data-i18n="addBudget">Add budget</h2>
+                </div>
+                <button class="icon-button" id="close-budget-modal"><i data-lucide="x"></i></button>
+            </div>
+
+            <form id="budget-form">
+                <div class="form-group">
+                    <label for="budget-category" data-i18n="category">Category</label>
+                    <select id="budget-category">
+                        <option value="food" data-i18n="food">Food</option>
+                        <option value="transport" data-i18n="transport">Transport</option>
+                        <option value="shopping" data-i18n="shopping">Shopping</option>
+                        <option value="bills" data-i18n="bills">Bills</option>
+                        <option value="health" data-i18n="health">Health</option>
+                        <option value="education" data-i18n="education">Education</option>
+                        <option value="entertainment" data-i18n="entertainment">Entertainment</option>
+                        <option value="other" data-i18n="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget-amount" data-i18n="monthlyLimit">Monthly limit</label>
+                    <div class="amount-input">
+                        <span id="budget-amount-symbol">$</span>
+                        <input id="budget-amount" type="number" min="0.01" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget-target-month" data-i18n="month">Month</label>
+                    <input id="budget-target-month" type="month" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="button button-ghost" id="cancel-budget-modal" data-i18n="cancel">Cancel</button>
+                    <button type="submit" class="button button-primary" data-i18n="saveBudget">Save budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GOAL MODAL -->
+
+    <div class="modal-overlay" id="goal-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow" data-i18n="futurePlanning">FUTURE PLANNING</span>
+                    <h2 id="goal-modal-title" data-i18n="createGoal">Create goal</h2>
+                </div>
+                <button class="icon-button" id="close-goal-modal"><i data-lucide="x"></i></button>
+            </div>
+
+            <form id="goal-form">
+                <div class="form-group">
+                    <label for="goal-name" data-i18n="goalName">Goal name</label>
+                    <input id="goal-name" type="text" maxlength="80" required placeholder="e.g. New motorcycle">
+                </div>
+
+                <div class="form-group">
+                    <label for="goal-description" data-i18n="goalDescription">Description</label>
+                    <textarea id="goal-description" rows="2" maxlength="250" placeholder="What are you saving for?"></textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="goal-target" data-i18n="targetAmount">Target amount</label>
+                        <div class="amount-input">
+                            <span id="goal-target-symbol">$</span>
+                            <input id="goal-target" type="number" min="0.01" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="goal-initial" data-i18n="initialAmount">Initial amount</label>
+                        <div class="amount-input">
+                            <span id="goal-initial-symbol">$</span>
+                            <input id="goal-initial" type="number" min="0" step="0.01" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="goal-deadline" data-i18n="targetDate">Target date</label>
+                    <input id="goal-deadline" type="date" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="button button-ghost" id="cancel-goal-modal" data-i18n="cancel">Cancel</button>
+                    <button type="submit" class="button button-primary" data-i18n="saveGoal">Save goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GOAL MOVEMENT MODAL -->
+
+    <div class="modal-overlay" id="goal-movement-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow" data-i18n="goalActivity">GOAL ACTIVITY</span>
+                    <h2 id="goal-movement-title">Add money</h2>
+                </div>
+                <button class="icon-button" id="close-goal-movement-modal"><i data-lucide="x"></i></button>
+            </div>
+
+            <form id="goal-movement-form">
+                <p id="goal-movement-description" class="movement-description"></p>
+
+                <div class="form-group">
+                    <label for="goal-movement-amount" data-i18n="amount">Amount</label>
+                    <div class="amount-input">
+                        <span id="goal-movement-symbol">$</span>
+                        <input id="goal-movement-amount" type="number" min="0.01" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="button button-ghost" id="cancel-goal-movement-modal" data-i18n="cancel">Cancel</button>
+                    <button type="submit" class="button button-primary" data-i18n="confirm">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow" data-i18n="preferences">PREFERENCES</span>
+                    <h2 data-i18n="settings">Settings</h2>
+                </div>
+                <button class="icon-button" id="close-settings"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="form-group">
+                <label for="exchange-rate" data-i18n="exchangeRate">USD to BRL exchange rate</label>
+                <input id="exchange-rate" type="number" min="0.01" step="0.01" required>
+                <small class="field-help" data-i18n="exchangeRateHelp">This rate is used to convert displayed values.</small>
+            </div>
+
+            <div class="modal-actions">
+                <button class="button button-ghost" id="cancel-settings" data-i18n="cancel">Cancel</button>
+                <button class="button button-primary" id="save-settings" data-i18n="saveSettings">Save settings</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
